@@ -186,12 +186,12 @@ function card(t){
    +'<span>&#9201; '+(t.duration_minutes>=120?(t.duration_minutes/60)+' uur':t.duration_minutes+' min')+'</span>'
    +'</div>'
    +dateRow(t)
-   +'<div class="row"><button class="btn" onclick="doneTodo(\''+t.id+'\')">&#10003; Afvinken</button>'
-   +(w?'<button class="btn" onclick="setWaiting(\''+t.id+'\',false)">&#9654; Hervat</button>':'<button class="btn" onclick="setWaiting(\''+t.id+'\',true)">&#9208; Wacht</button>')
+   +'<div class="row"><button class="btn" title="Afvinken" onclick="doneTodo(\''+t.id+'\')">&#10003;</button>'
+   +(w?'<button class="btn" title="Hervatten" onclick="setWaiting(\''+t.id+'\',false)">&#9654;</button>':'<button class="btn" title="In de wacht zetten" onclick="setWaiting(\''+t.id+'\',true)">&#9208;</button>')
    +'<button class="btn" onclick="postponeTodo(\''+t.id+'\')" title="1 dag uitstellen">&#10133;1</button>'
-   +'<button class="btn" onclick="editTodo(\''+t.id+'\')">&#9998; Bewerken</button>'
-   +(t.duration_minutes>=60?'<button class="btn" onclick="splitTodo(\''+t.id+'\')">&#9986; Breek op</button>':'')
-   +'<button class="btn" onclick="delTodo(\''+t.id+'\')">&#128465; Verwijderen</button></div>';
+   +'<button class="btn" title="Bewerken" onclick="editTodo(\''+t.id+'\')">&#9998;</button>'
+   +(t.duration_minutes>=60?'<button class="btn" title="Breek op in 3 delen" onclick="splitTodo(\''+t.id+'\')">&#9986;</button>':'')
+   +'<button class="btn" title="Verwijderen" onclick="delTodo(\''+t.id+'\')">&#128465;</button></div>';
   return c;
 }
 
@@ -388,6 +388,11 @@ async function saveTodo(id){
   if(eStart==='invalid')return;
   var eDeadline=parseFieldDate(document.getElementById('e-deadline').value.trim(),'deadline');
   if(eDeadline==='invalid')return;
+  var oudeD=t.deadline?new Date(t.deadline+'T00:00'):null;
+  var nieuweD=eDeadline?new Date(eDeadline+'T00:00'):null;
+  var oudeS=t.earliest_start?new Date(t.earliest_start+'T00:00'):null;
+  var nieuweS=eStart?new Date(eStart+'T00:00'):null;
+  var uitgesteld=(nieuweD&&(!oudeD||nieuweD>oudeD))||(nieuweS&&(!oudeS||nieuweS>oudeS));
   var upd={
     description:document.getElementById('e-desc').value.trim(),
     theme:theme,
@@ -398,6 +403,7 @@ async function saveTodo(id){
     notes:document.getElementById('e-notes').value.trim()||null,
     updated_at:new Date().toISOString()
   };
+  if(uitgesteld)upd.postponements=(t.postponements||0)+1;
   if(!upd.description){alert('Vul een beschrijving in.');return}
   await db.from('todos').update(upd).eq('id',id);
   load();
