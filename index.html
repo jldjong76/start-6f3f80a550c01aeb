@@ -677,6 +677,7 @@ document.getElementById('newform').addEventListener('submit',async function(e){
   this.reset();
   document.getElementById('f-duration').value=30;
   document.getElementById('f-start').value=toNL(iso(stripTime(new Date())));
+  document.getElementById('f-deadline').value=toNL(iso(stripTime(new Date())));
   load();
 });
 
@@ -746,6 +747,7 @@ var BGPHOTOS=[
 attachCal(document.getElementById('f-start'));
 attachCal(document.getElementById('f-deadline'));
 document.getElementById('f-start').value=toNL(iso(stripTime(new Date())));
+document.getElementById('f-deadline').value=toNL(iso(stripTime(new Date())));
 
 load();
 setInterval(load,5*60*1000);
