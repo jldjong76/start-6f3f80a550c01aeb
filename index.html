@@ -381,6 +381,8 @@ function editTodo(id){
 }
 
 async function saveTodo(id){
+  var t=allTodos.find(function(x){return x.id==id});
+  if(!t)return;
   var theme=document.getElementById('e-theme').value;
   if(theme==='new'){theme=askNewTheme();if(!theme)return;}
   if(!theme){alert('Kies een thema.');return}
