@@ -117,6 +117,7 @@ var pending=null;
 var activeFilters=null; // null = alles; anders array van thema's
 var activePeople=null; // null = alles; anders array van personen (lowercase)
 var allTodos=[];
+var recentThemes=[]; // thema's gebruikt in de afgelopen 2 maanden (incl. afgevinkte/verwijderde taken)
 
 function slugify(s){return s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9]+/g,'-').replace(/^-+|-+$/g,'')}
 
@@ -129,6 +130,7 @@ function themeSortKey(t){if(themeInfo(t).client)return '1'+t;return '2'+({capgem
 function currentThemes(){
   var seen={},out=[];
   allTodos.forEach(function(t){if(!seen[t.theme]){seen[t.theme]=1;out.push(t.theme)}});
+  recentThemes.forEach(function(k){if(!seen[k]){seen[k]=1;out.push(k)}});
   out.sort(function(a,b){return themeSortKey(a)<themeSortKey(b)?-1:1});
   var idx=0;colorMap={};
   out.forEach(function(k){if(!BASE[k]){colorMap[k]=CLIENTCOLORS[idx%CLIENTCOLORS.length];idx++}});
@@ -352,6 +354,12 @@ async function load(){
   var r=await db.from('todos').select('*').in('status',['open','waiting']).order('deadline',{ascending:true,nullsFirst:false});
   if(r.error){chatMsg('Kon taken niet laden: '+esc(r.error.message),'warn');return}
   allTodos=r.data;
+  var grens=new Date();grens.setMonth(grens.getMonth()-2);
+  var gg=grens.toISOString();
+  var rr=await db.from('todos').select('theme').or('updated_at.gte.'+gg+',created_at.gte.'+gg);
+  if(!rr.error&&rr.data){
+    var gezien={};recentThemes=rr.data.map(function(x){return x.theme}).filter(function(k){return k&&!gezien[k]++});
+  }
   if(activeFilters){
     var avail=currentThemes();
     activeFilters=activeFilters.filter(function(k){return avail.indexOf(k)>=0});
